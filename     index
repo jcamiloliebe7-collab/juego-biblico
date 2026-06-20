@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¿Esclavo o Hijo de Dios?</title>
+
+<style>
+
+body{
+font-family:Arial, sans-serif;
+background:linear-gradient(to right,#87CEEB,#FFF8DC);
+text-align:center;
+padding:20px;
+margin:0;
+}
+
+h1{
+color:#2c3e50;
+}
+
+#score{
+font-size:24px;
+font-weight:bold;
+margin:10px;
+}
+
+#progress{
+width:80%;
+height:25px;
+background:#ddd;
+margin:auto;
+border-radius:20px;
+overflow:hidden;
+}
+
+#bar{
+height:100%;
+width:0%;
+background:limegreen;
+}
+
+.card{
+background:white;
+padding:30px;
+border-radius:20px;
+max-width:700px;
+margin:30px auto;
+box-shadow:0px 0px 15px rgba(0,0,0,.2);
+font-size:28px;
+font-weight:bold;
+}
+
+.buttons{
+display:flex;
+justify-content:center;
+gap:20px;
+flex-wrap:wrap;
+}
+
+button{
+padding:20px 30px;
+font-size:24px;
+border:none;
+border-radius:15px;
+cursor:pointer;
+transition:.3s;
+}
+
+button:hover{
+transform:scale(1.1);
+}
+
+.slave{
+background:#e74c3c;
+color:white;
+}
+
+.child{
+background:#2ecc71;
+color:white;
+}
+
+#feedback{
+font-size:35px;
+margin-top:20px;
+font-weight:bold;
+height:50px;
+}
+
+#verse{
+font-size:22px;
+color:#2c3e50;
+margin-top:15px;
+}
+
+#final{
+display:none;
+background:white;
+padding:30px;
+border-radius:20px;
+max-width:700px;
+margin:auto;
+box-shadow:0 0 20px rgba(0,0,0,.2);
+}
+
+.trophy{
+font-size:100px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>👑 ¿Esclavo o Hijo de Dios? ⛓️</h1>
+
+<div id="score">Puntos: 0</div>
+
+<div id="progress">
+<div id="bar"></div>
+</div>
+
+<div id="game">
+
+<div class="card" id="question"></div>
+
+<div class="buttons">
+<button class="slave" onclick="answer('Esclavo')">⛓️ ESCLAVO</button>
+<button class="child" onclick="answer('Hijo')">👑 HIJO DE DIOS</button>
+</div>
+
+<div id="feedback"></div>
+<div id="verse"></div>
+
+</div>
+
+<div id="final">
+<div class="trophy">🏆</div>
+<h2>¡Juego Terminado!</h2>
+<h3 id="finalScore"></h3>
+<p id="message"></p>
+</div>
+
+<script>
+
+const questions = [
+
+{
+text:"Tus acciones importan, no quién eres.",
+correct:"Esclavo",
+verse:"Efesios 2:8-9"
+},
+
+{
+text:"Solo eres valioso si eres el mejor.",
+correct:"Esclavo",
+verse:"Gálatas 1:10"
+},
+
+{
+text:"Dios te ama tal como eres.",
+correct:"Hijo",
+verse:"Romanos 5:8"
+},
+
+{
+text:"Eres valioso porque eres hijo de Dios.",
+correct:"Hijo",
+verse:"1 Juan 3:1"
+},
+
+{
+text:"Busca felicidad en cosas temporales.",
+correct:"Esclavo",
+verse:"Mateo 6:19"
+},
+
+{
+text:"La verdadera alegría está en Dios.",
+correct:"Hijo",
+verse:"Salmo 16:11"
+},
+
+{
+text:"Dios está lejos y enojado.",
+correct:"Esclavo",
+verse:"Isaías 59:2"
+},
+
+{
+text:"Dios es un Padre cercano.",
+correct:"Hijo",
+verse:"Romanos 8:15"
+},
+
+{
+text:"Debes competir con todos.",
+correct:"Esclavo",
+verse:"Santiago 3:16"
+},
+
+{
+text:"Todos somos una familia.",
+correct:"Hijo",
+verse:"Efesios 2:19"
+},
+
+{
+text:"Solo importan el dinero y las cosas.",
+correct:"Esclavo",
+verse:"Lucas 12:15"
+},
+
+{
+text:"Tienes una herencia eterna.",
+correct:"Hijo",
+verse:"Romanos 8:17"
+},
+
+{
+text:"Debes ganarte el amor de Dios.",
+correct:"Esclavo",
+verse:"Gálatas 2:21"
+},
+
+{
+text:"Cristo te aceptó por gracia.",
+correct:"Hijo",
+verse:"Efesios 1:6"
+},
+
+{
+text:"Tu valor depende de tus logros.",
+correct:"Esclavo",
+verse:"Filipenses 3:8"
+},
+
+{
+text:"Tu valor viene de Dios.",
+correct:"Hijo",
+verse:"Salmo 139:14"
+},
+
+{
+text:"Cuando fallas, Dios deja de amarte.",
+correct:"Esclavo",
+verse:"Romanos 8:38-39"
+},
+
+{
+text:"Dios te corrige porque te ama.",
+correct:"Hijo",
+verse:"Hebreos 12:6"
+},
+
+{
+text:"Vives con miedo.",
+correct:"Esclavo",
+verse:"2 Timoteo 1:7"
+},
+
+{
+text:"Vives confiando en tu Padre.",
+correct:"Hijo",
+verse:"Mateo 6:26"
+}
+
+];
+
+let current = 0;
+let score = 0;
+
+const successSound = new Audio("https://assets.mixkit.co/active_storage/sfx/2018/2018-preview.mp3");
+const failSound = new Audio("https://assets.mixkit.co/active_storage/sfx/2955/2955-preview.mp3");
+
+function loadQuestion(){
+
+document.getElementById("question").innerText =
+questions[current].text;
+
+document.getElementById("feedback").innerHTML="";
+document.getElementById("verse").innerHTML="";
+
+document.getElementById("bar").style.width =
+((current/questions.length)*100)+"%";
+}
+
+function answer(choice){
+
+const q = questions[current];
+
+if(choice===q.correct){
+
+score += 10;
+
+successSound.play();
+
+document.getElementById("feedback").innerHTML=
+"✅ ¡Correcto!";
+
+document.getElementById("feedback").style.color=
+"green";
+
+}else{
+
+failSound.play();
+
+document.getElementById("feedback").innerHTML=
+"❌ Incorrecto";
+
+document.getElementById("feedback").style.color=
+"red";
+}
+
+document.getElementById("verse").innerHTML=
+"📖 "+q.verse;
+
+document.getElementById("score").innerHTML=
+"Puntos: "+score;
+
+setTimeout(()=>{
+
+current++;
+
+if(current<questions.length){
+
+loadQuestion();
+
+}else{
+
+finishGame();
+
+}
+
+},2000);
+
+}
+
+function finishGame(){
+
+document.getElementById("game").style.display="none";
+document.getElementById("final").style.display="block";
+
+document.getElementById("finalScore").innerHTML=
+"Obtuviste "+score+" puntos";
+
+let msg="";
+
+if(score>=180){
+
+msg="👑 ¡Excelente! Entiendes muy bien la identidad de un Hijo de Dios.";
+
+}else if(score>=140){
+
+msg="🌟 ¡Muy bien! Vas aprendiendo quién eres en Cristo.";
+
+}else{
+
+msg="💙 Sigue aprendiendo. Dios te ama y quiere mostrarte tu verdadera identidad.";
+
+}
+
+document.getElementById("message").innerHTML=msg;
+
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
